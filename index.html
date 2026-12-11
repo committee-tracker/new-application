@@ -65,6 +65,7 @@ h1 {
   height: 21px;
   margin-left: 13px;
   accent-color: #5795c7;
+  flex-shrink: 0;
 }
 
 select, input[type="text"], textarea {
@@ -255,11 +256,19 @@ Validation
 </section>
 
 <div id="arrivalReasonSection" class="question hidden">
-<label class="question-title" for="arrivalReason">
+<span class="question-title">
 أسباب عدم البدء <span class="required">*</span>
+</span>
+
+<div id="arrivalReasonsList"></div>
+
+<div id="arrivalOtherSection" class="hidden">
+<label class="question-title" for="arrivalOtherReason">
+يرجى توضيح السبب الآخر <span class="required">*</span>
 </label>
-<textarea id="arrivalReason"
-placeholder="اكتب أسباب عدم البدء"></textarea>
+<textarea id="arrivalOtherReason"
+placeholder="اكتب السبب الآخر هنا"></textarea>
+</div>
 </div>
 
 </div>
@@ -290,11 +299,19 @@ placeholder="اكتب أسباب عدم البدء"></textarea>
 </section>
 
 <div id="updateReasonSection" class="question hidden">
-<label class="question-title" for="updateReason">
+<span class="question-title">
 أسباب عدم البدء <span class="required">*</span>
+</span>
+
+<div id="updateReasonsList"></div>
+
+<div id="updateOtherSection" class="hidden">
+<label class="question-title" for="updateOtherReason">
+يرجى توضيح السبب الآخر <span class="required">*</span>
 </label>
-<textarea id="updateReason"
-placeholder="اكتب أسباب عدم البدء"></textarea>
+<textarea id="updateOtherReason"
+placeholder="اكتب السبب الآخر هنا"></textarea>
+</div>
 </div>
 
 </div>
@@ -341,7 +358,6 @@ value="محضر - لم يتم التسليم">
 
 <script>
 
-// رابط Google Apps Script - هنضعه لاحقاً
 const SCRIPT_URL = "ضعي_رابط_Web_App_هنا";
 
 let appData = {};
@@ -353,6 +369,60 @@ let cameraStream = null;
 let photoDataUrl = null;
 
 const $ = id => document.getElementById(id);
+
+// قائمة أسباب عدم البدء
+const REASONS = [
+  "عدم حضور مندوب السنترال",
+  "عدم حضور مندوب مركز صيانة الكوابل",
+  "عدم حضور مندوب التجارب",
+  "عدم حضور مندوب الشركة المنفذة",
+  "عدم توفر الورقيات",
+  "جار استكمال أعمال التنفيذ بالاكس من قبل الشركة المنفذة",
+  "عدم حضور تيمات الشركة المنفذة",
+  "وجود أخطاء بالورقيات وجار إعادة طباعة النسخ المعدلة",
+  "أسباب أخرى"
+];
+
+// إنشاء الاختيارات في القسمين
+function buildReasons(containerId, prefix) {
+  const container = $(containerId);
+  container.innerHTML = "";
+
+  REASONS.forEach((reason, index) => {
+    const label = document.createElement("label");
+    label.className = "choice";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = prefix + "Reasons";
+    checkbox.value = reason;
+
+    label.appendChild(checkbox);
+    label.appendChild(document.createTextNode(reason));
+    container.appendChild(label);
+
+    checkbox.addEventListener("change", () => {
+      const isOther = reason === "أسباب أخرى";
+      const otherSection = prefix === "arrival"
+        ? "arrivalOtherSection"
+        : "updateOtherSection";
+
+      if (isOther) {
+        $(otherSection).classList.toggle(
+          "hidden",
+          !checkbox.checked
+        );
+
+        if (!checkbox.checked) {
+          $(prefix + "OtherReason").value = "";
+        }
+      }
+    });
+  });
+}
+
+buildReasons("arrivalReasonsList", "arrival");
+buildReasons("updateReasonsList", "update");
 
 function fillSelect(element, items, placeholder) {
   element.innerHTML = "";
@@ -377,7 +447,21 @@ function getChecked(name) {
   return selected ? selected.value : "";
 }
 
-// إيقاف الكاميرا
+// جمع الأسباب المختارة
+function getSelectedReasons(prefix) {
+  return Array.from(
+    document.querySelectorAll(
+      `input[name="${prefix}Reasons"]:checked`
+    )
+  ).map(input => input.value);
+}
+
+// هل اختيرت أسباب أخرى؟
+function hasOtherReason(prefix) {
+  return getSelectedReasons(prefix).includes("أسباب أخرى");
+}
+
+// إخفاء الكاميرا وإيقافها
 function stopCamera() {
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
@@ -389,7 +473,6 @@ function stopCamera() {
   $("takePhoto").style.display = "none";
 }
 
-// إعادة ضبط الصورة
 function clearPhoto() {
   photoDataUrl = null;
   $("photoPreview").src = "";
@@ -398,7 +481,7 @@ function clearPhoto() {
     "يجب التقاط صورة مباشرة بالكاميرا.";
 }
 
-// فتح الكاميرا الأمامية
+// فتح الكاميرا
 $("openCamera").addEventListener("click", async () => {
   try {
     if (!navigator.mediaDevices ||
@@ -441,7 +524,7 @@ $("openCamera").addEventListener("click", async () => {
   }
 });
 
-// التقاط الصورة من البث المباشر
+// التقاط الصورة
 $("takePhoto").addEventListener("click", () => {
   const video = $("cameraPreview");
   const canvas = $("photoCanvas");
@@ -471,7 +554,6 @@ $("takePhoto").addEventListener("click", () => {
   $("openCamera").textContent = "إعادة التصوير";
 
   $("cameraStatus").textContent = "تم التقاط الصورة بنجاح.";
-
 });
 
 // تغيير نوع التسجيل
@@ -575,7 +657,7 @@ $("locationButton").addEventListener("click", () => {
   );
 });
 
-// أسباب عدم البدء
+// إظهار وإخفاء أسباب عدم البدء في تسجيل الوصول
 document.querySelectorAll(
   'input[name="arrivalStatus"]'
 ).forEach(input => {
@@ -583,10 +665,19 @@ document.querySelectorAll(
     const show = input.value === "لم تبدأ";
 
     $("arrivalReasonSection").classList.toggle("hidden", !show);
-    if (!show) $("arrivalReason").value = "";
+
+    if (!show) {
+      document.querySelectorAll(
+        'input[name="arrivalReasons"]'
+      ).forEach(c => c.checked = false);
+
+      $("arrivalOtherSection").classList.add("hidden");
+      $("arrivalOtherReason").value = "";
+    }
   });
 });
 
+// إظهار وإخفاء أسباب عدم البدء في تحديث الحالة
 document.querySelectorAll(
   'input[name="updateStatus"]'
 ).forEach(input => {
@@ -594,11 +685,40 @@ document.querySelectorAll(
     const show = input.value === "لم تبدأ";
 
     $("updateReasonSection").classList.toggle("hidden", !show);
-    if (!show) $("updateReason").value = "";
+
+    if (!show) {
+      document.querySelectorAll(
+        'input[name="updateReasons"]'
+      ).forEach(c => c.checked = false);
+
+      $("updateOtherSection").classList.add("hidden");
+      $("updateOtherReason").value = "";
+    }
   });
 });
 
-// التحقق من البيانات والإرسال
+// التحقق من اختيار الأسباب
+function validateReasons(prefix) {
+  const selected = getSelectedReasons(prefix);
+
+  if (selected.length === 0) {
+    alert("يرجى اختيار سبب واحد على الأقل لعدم البدء.");
+    return false;
+  }
+
+  if (hasOtherReason(prefix)) {
+    const otherText = $(prefix + "OtherReason").value.trim();
+
+    if (!otherText) {
+      alert("يرجى كتابة توضيح السبب الآخر.");
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// التحقق والإرسال
 $("committeeForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -608,7 +728,7 @@ $("committeeForm").addEventListener("submit", async event => {
   if (type === "arrival") {
 
     if (!$("delegate").value ||
-        !latitude || !longitude ||
+        latitude === null || longitude === null ||
         !photoDataUrl ||
         !getChecked("committeeType") ||
         !$("region").value ||
@@ -620,10 +740,10 @@ $("committeeForm").addEventListener("submit", async event => {
     }
 
     const status = getChecked("arrivalStatus");
+    const selectedReasons = getSelectedReasons("arrival");
 
     if (status === "لم تبدأ" &&
-        !$("arrivalReason").value.trim()) {
-      alert("يرجى كتابة أسباب عدم البدء.");
+        !validateReasons("arrival")) {
       return;
     }
 
@@ -635,7 +755,13 @@ $("committeeForm").addEventListener("submit", async event => {
       central: $("central").value,
       xbox: $("xbox").value,
       committeeStatus: status,
-      reasons: $("arrivalReason").value,
+      reasons: status === "لم تبدأ"
+        ? selectedReasons.join("، ")
+        : "",
+      otherReason: status === "لم تبدأ" &&
+        hasOtherReason("arrival")
+        ? $("arrivalOtherReason").value.trim()
+        : "",
       latitude,
       longitude,
       accuracy,
@@ -651,10 +777,10 @@ $("committeeForm").addEventListener("submit", async event => {
     }
 
     const status = getChecked("updateStatus");
+    const selectedReasons = getSelectedReasons("update");
 
     if (status === "لم تبدأ" &&
-        !$("updateReason").value.trim()) {
-      alert("يرجى كتابة أسباب عدم البدء.");
+        !validateReasons("update")) {
       return;
     }
 
@@ -662,7 +788,13 @@ $("committeeForm").addEventListener("submit", async event => {
       action: "updateCommittee",
       recordId: $("updateCommittee").value,
       status,
-      reasons: $("updateReason").value
+      reasons: status === "لم تبدأ"
+        ? selectedReasons.join("، ")
+        : "",
+      otherReason: status === "لم تبدأ" &&
+        hasOtherReason("update")
+        ? $("updateOtherReason").value.trim()
+        : ""
     };
 
   } else if (type === "complete") {
@@ -717,6 +849,8 @@ $("committeeForm").addEventListener("submit", async event => {
 
     $("arrivalReasonSection").classList.add("hidden");
     $("updateReasonSection").classList.add("hidden");
+    $("arrivalOtherSection").classList.add("hidden");
+    $("updateOtherSection").classList.add("hidden");
 
     $("central").disabled = true;
 
