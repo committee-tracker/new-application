@@ -105,6 +105,32 @@ button:disabled {
   margin-top: 8px;
 }
 
+/* تنسيق رسائل النجاح */
+.success-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #16803c;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.success-status::before {
+  content: "✓";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  min-width: 23px;
+  border-radius: 50%;
+  background: #e5f5e9;
+  color: #16803c;
+  font-size: 15px;
+  font-weight: bold;
+}
+
 #message {
   margin: 15px 0;
   text-align: center;
@@ -477,6 +503,9 @@ function clearPhoto() {
   photoDataUrl = null;
   $("photoPreview").src = "";
   $("photoPreview").style.display = "none";
+
+  $("cameraStatus").classList.remove("success-status");
+
   $("cameraStatus").textContent =
     "يجب التقاط صورة مباشرة بالكاميرا.";
 }
@@ -516,6 +545,8 @@ $("openCamera").addEventListener("click", async () => {
 
   } catch (error) {
     stopCamera();
+
+    $("cameraStatus").classList.remove("success-status");
 
     $("cameraStatus").textContent =
       "تعذر فتح الكاميرا. تأكد من السماح باستخدامها.";
@@ -568,6 +599,8 @@ $("takePhoto").addEventListener("click", () => {
 
   $("openCamera").style.display = "block";
   $("openCamera").textContent = "إعادة التصوير";
+
+  $("cameraStatus").classList.add("success-status");
 
   $("cameraStatus").textContent =
     "تم التقاط الصورة وضغطها بنجاح.";
@@ -649,11 +682,14 @@ $("region").addEventListener("change", () => {
 // تحديد الموقع
 $("locationButton").addEventListener("click", () => {
   if (!navigator.geolocation) {
+    $("locationStatus").classList.remove("success-status");
+
     $("locationStatus").textContent =
       "الجهاز لا يدعم تحديد الموقع.";
     return;
   }
 
+  $("locationStatus").classList.remove("success-status");
   $("locationStatus").textContent = "جارٍ تحديد الموقع...";
 
   navigator.geolocation.getCurrentPosition(
@@ -662,11 +698,15 @@ $("locationButton").addEventListener("click", () => {
       longitude = position.coords.longitude;
       accuracy = position.coords.accuracy;
 
+      $("locationStatus").classList.add("success-status");
+
       $("locationStatus").textContent =
         "تم تحديد الموقع بنجاح. دقة الموقع: " +
         Math.round(accuracy) + " متر";
     },
     error => {
+      $("locationStatus").classList.remove("success-status");
+
       $("locationStatus").textContent =
         "تعذر تحديد الموقع. تأكد من السماح بالوصول للموقع.";
     },
@@ -861,6 +901,7 @@ $("committeeForm").addEventListener("submit", async event => {
 
     latitude = longitude = accuracy = null;
 
+    $("locationStatus").classList.remove("success-status");
     $("locationStatus").textContent =
       "يجب السماح للتطبيق باستخدام الموقع.";
 
