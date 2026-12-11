@@ -524,7 +524,7 @@ $("openCamera").addEventListener("click", async () => {
   }
 });
 
-// التقاط الصورة
+// التقاط الصورة وضغطها قبل الإرسال
 $("takePhoto").addEventListener("click", () => {
   const video = $("cameraPreview");
   const canvas = $("photoCanvas");
@@ -534,16 +534,32 @@ $("takePhoto").addEventListener("click", () => {
     return;
   }
 
-  const maxWidth = 1280;
-  const scale = Math.min(1, maxWidth / video.videoWidth);
+  // تحديد أقصى بُعد للصورة إلى 900 بكسل
+  const maxDimension = 900;
 
-  canvas.width = Math.round(video.videoWidth * scale);
-  canvas.height = Math.round(video.videoHeight * scale);
+  const originalWidth = video.videoWidth;
+  const originalHeight = video.videoHeight;
+
+  const scale = Math.min(
+    1,
+    maxDimension / Math.max(originalWidth, originalHeight)
+  );
+
+  canvas.width = Math.round(originalWidth * scale);
+  canvas.height = Math.round(originalHeight * scale);
 
   const context = canvas.getContext("2d");
-  context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-  photoDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+  context.drawImage(
+    video,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  // ضغط الصورة بصيغة JPEG وجودة 60%
+  photoDataUrl = canvas.toDataURL("image/jpeg", 0.60);
 
   $("photoPreview").src = photoDataUrl;
   $("photoPreview").style.display = "block";
@@ -553,7 +569,8 @@ $("takePhoto").addEventListener("click", () => {
   $("openCamera").style.display = "block";
   $("openCamera").textContent = "إعادة التصوير";
 
-  $("cameraStatus").textContent = "تم التقاط الصورة بنجاح.";
+  $("cameraStatus").textContent =
+    "تم التقاط الصورة وضغطها بنجاح.";
 });
 
 // تغيير نوع التسجيل
