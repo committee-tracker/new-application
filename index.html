@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة أعمال اللجان اليومية</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px 12px;
+  background: #f3f4f5;
+  color: #333;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 680px;
+  margin: auto;
+  padding: 24px 20px;
+  background: white;
+  border-top: 5px solid #e87924;
+  border-radius: 5px;
+}
+
+h1 {
+  color: #477eac;
+  text-align: center;
+  font-size: 25px;
+  margin: 10px 0 35px;
+}
+
+.question { margin-bottom: 30px; }
+
+.question-title {
+  display: block;
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 13px;
+}
+
+.required { color: #d33; }
+
+.choice {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  padding: 15px;
+  margin-bottom: 10px;
+  font-size: 18px;
+  min-height: 58px;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border: 2px solid #5795c7;
+  background: #f3f8fc;
+}
+
+.choice input {
+  width: 21px;
+  height: 21px;
+  margin-left: 13px;
+  accent-color: #5795c7;
+}
+
+select, input[type="text"], textarea {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 17px;
+  background: white;
+  font-family: inherit;
+}
+
+textarea { min-height: 90px; }
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 7px;
+  background: #477eac;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.hidden { display: none !important; }
+
+.note {
+  color: #666;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+#message {
+  margin: 15px 0;
+  text-align: center;
+  font-weight: bold;
+}
+
+@media(max-width:480px) {
+  .container { padding: 20px 15px; }
+  h1 { font-size: 22px; }
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+<h1>متابعة أعمال اللجان اليومية</h1>
+
+<form id="committeeForm">
+
+<!-- نوع التسجيل -->
+<section class="question">
+<span class="question-title">
+نوع التسجيل <span class="required">*</span>
+</span>
+
+<label class="choice">
+<input type="radio" name="registrationType"
+value="arrival" required>
+تسجيل وصول اللجنة
+</label>
+
+<label class="choice">
+<input type="radio" name="registrationType"
+value="update">
+تحديث حالة اللجنة
+</label>
+
+<label class="choice">
+<input type="radio" name="registrationType"
+value="complete">
+تسجيل إنهاء اللجنة
+</label>
+</section>
+
+<!-- بيانات المندوب: وصول فقط -->
+<div id="arrivalSection" class="hidden">
+
+<section class="question">
+<label class="question-title" for="delegate">
+اسم المندوب <span class="required">*</span>
+</label>
+<select id="delegate" required>
+<option value="">اختر اسم المندوب</option>
+</select>
+</section>
+
+<section class="question">
+<span class="question-title">
+الموقع الجغرافي <span class="required">*</span>
+</span>
+<button type="button" id="locationButton">
+تحديد موقعي
+</button>
+<p id="locationStatus" class="note">
+يجب السماح للتطبيق باستخدام الموقع.
+</p>
+</section>
+
+<section class="question">
+<label class="question-title" for="photo">
+صورة المندوب بالكاميرا <span class="required">*</span>
+</label>
+<input id="photo" type="file"
+accept="image/*" capture="user">
+<p class="note">يُرجى التقاط صورة مباشرة بالكاميرا.</p>
+</section>
+
+<!-- بيانات اللجنة -->
+<section class="question">
+<span class="question-title">
+نوع اللجنة <span class="required">*</span>
+</span>
+
+<label class="choice">
+<input type="radio" name="committeeType" value="Power">
+باور
+</label>
+
+<label class="choice">
+<input type="radio" name="committeeType" value="Validation">
+Validation
+</label>
+</section>
+
+<section class="question">
+<label class="question-title" for="region">
+المنطقة <span class="required">*</span>
+</label>
+<select id="region" required>
+<option value="">اختر المنطقة</option>
+</select>
+</section>
+
+<section class="question">
+<label class="question-title" for="central">
+السنترال <span class="required">*</span>
+</label>
+<select id="central" required disabled>
+<option value="">اختر السنترال</option>
+</select>
+</section>
+
+<section class="question">
+<label class="question-title" for="xbox">
+رقم Xbox <span class="required">*</span>
+</label>
+<select id="xbox" required>
+<option value="">اختر رقم Xbox</option>
+</select>
+</section>
+
+<section class="question">
+<span class="question-title">
+هل بدأت أعمال اللجنة؟ <span class="required">*</span>
+</span>
+<label class="choice">
+<input type="radio" name="arrivalStatus" value="بدأت">
+بدأت
+</label>
+<label class="choice">
+<input type="radio" name="arrivalStatus" value="لم تبدأ">
+لم تبدأ
+</label>
+</section>
+
+<div id="arrivalReasonSection" class="question hidden">
+<label class="question-title" for="arrivalReason">
+أسباب عدم البدء <span class="required">*</span>
+</label>
+<textarea id="arrivalReason"
+placeholder="اكتب أسباب عدم البدء"></textarea>
+</div>
+
+</div>
+
+<!-- قسم التحديث -->
+<div id="updateSection" class="hidden">
+
+<section class="question">
+<label class="question-title" for="updateCommittee">
+اختيار اللجنة <span class="required">*</span>
+</label>
+<select id="updateCommittee" required>
+<option value="">اختر اللجنة المسجلة اليوم</option>
+</select>
+</section>
+
+<section class="question">
+<span class="question-title">
+هل بدأت أعمال اللجنة؟ <span class="required">*</span>
+</span>
+<label class="choice">
+<input type="radio" name="updateStatus" value="بدأت">
+بدأت
+</label>
+<label class="choice">
+<input type="radio" name="updateStatus" value="لم تبدأ">
+لم تبدأ
+</label>
+</section>
+
+<div id="updateReasonSection" class="question hidden">
+<label class="question-title" for="updateReason">
+أسباب عدم البدء <span class="required">*</span>
+</label>
+<textarea id="updateReason"
+placeholder="اكتب أسباب عدم البدء"></textarea>
+</div>
+
+</div>
+
+<!-- قسم الإنهاء -->
+<div id="completeSection" class="hidden">
+
+<section class="question">
+<label class="question-title" for="completeCommittee">
+اختيار اللجنة <span class="required">*</span>
+</label>
+<select id="completeCommittee" required>
+<option value="">اختر اللجنة المسجلة اليوم</option>
+</select>
+</section>
+
+<section class="question">
+<span class="question-title">
+تم إنهاء اللجنة بموجب <span class="required">*</span>
+</span>
+
+<label class="choice">
+<input type="radio" name="completionResult"
+value="شهادة - تم التسليم">
+شهادة - تم التسليم
+</label>
+
+<label class="choice">
+<input type="radio" name="completionResult"
+value="محضر - لم يتم التسليم">
+محضر - لم يتم التسليم
+</label>
+</section>
+
+</div>
+
+<div id="message"></div>
+
+<button type="submit" id="submitButton">
+إرسال التسجيل
+</button>
+
+</form>
+</main>
+
+<script>
+
+// ضعي هنا رابط Web App الخاص بـ Google Apps Script
+const SCRIPT_URL = "ضعي_رابط_Web_App_هنا";
+
+let appData = {};
+let latitude = null;
+let longitude = null;
+let accuracy = null;
+
+const $ = id => document.getElementById(id);
+
+function fillSelect(element, items, placeholder) {
+  element.innerHTML = "";
+  element.add(new Option(placeholder, ""));
+
+  items.forEach(item => {
+    element.add(new Option(item, item));
+  });
+}
+
+function showSection(section) {
+  ["arrivalSection", "updateSection", "completeSection"]
+    .forEach(id => $(id).classList.add("hidden"));
+
+  if (section) $(section).classList.remove("hidden");
+}
+
+function getChecked(name) {
+  const selected = document.querySelector(
+    `input[name="${name}"]:checked`
+  );
+  return selected ? selected.value : "";
+}
+
+// تغيير نوع التسجيل
+document.querySelectorAll(
+  'input[name="registrationType"]'
+).forEach(input => {
+  input.addEventListener("change", () => {
+    showSection(
+      input.value === "arrival" ? "arrivalSection" :
+      input.value === "update" ? "updateSection" :
+      "completeSection"
+    );
+  });
+});
+
+// تحميل البيانات من Google Apps Script
+async function loadData() {
+  try {
+    const response = await fetch(SCRIPT_URL);
+    appData = await response.json();
+
+    fillSelect(
+      $("delegate"),
+      appData.delegates.map(x =>
+        typeof x === "string" ? x : x.name || x.delegateName
+      ),
+      "اختر اسم المندوب"
+    );
+
+    fillSelect($("region"), appData.regions, "اختر المنطقة");
+    fillSelect($("xbox"), appData.xboxNumbers, "اختر رقم Xbox");
+
+    const committees = appData.committees || [];
+
+    [ "updateCommittee", "completeCommittee" ].forEach(id => {
+      const select = $(id);
+      select.innerHTML = "";
+      select.add(new Option("اختر اللجنة المسجلة اليوم", ""));
+
+      committees.forEach(c => {
+        const option = new Option(c.label, c.recordId);
+        select.add(option);
+      });
+    });
+
+  } catch (error) {
+    $("message").textContent =
+      "تعذر تحميل البيانات. تأكد من رابط التطبيق والاتصال.";
+  }
+}
+
+// اختيار السنترالات حسب المنطقة
+$("region").addEventListener("change", () => {
+  const region = $("region").value;
+
+  const centrals = appData.centrals
+    .filter(c => {
+      if (typeof c === "string") return false;
+      return c.region === region;
+    })
+    .map(c => c.central || c.name)
+    .filter(Boolean);
+
+  fillSelect($("central"), centrals, "اختر السنترال");
+  $("central").disabled = false;
+});
+
+// تحديد الموقع
+$("locationButton").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    $("locationStatus").textContent =
+      "الجهاز لا يدعم تحديد الموقع.";
+    return;
+  }
+
+  $("locationStatus").textContent = "جارٍ تحديد الموقع...";
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      latitude = position.coords.latitude;
+      longitude = position.coords.longitude;
+      accuracy = position.coords.accuracy;
+
+      $("locationStatus").textContent =
+        "تم تحديد الموقع بنجاح. دقة الموقع: " +
+        Math.round(accuracy) + " متر";
+    },
+    error => {
+      $("locationStatus").textContent =
+        "تعذر تحديد الموقع. تأكد من السماح بالوصول للموقع.";
+    },
+    { enableHighAccuracy: true, timeout: 20000 }
+  );
+});
+
+// إظهار أسباب عدم البدء
+document.querySelectorAll(
+  'input[name="arrivalStatus"]'
+).forEach(input => {
+  input.addEventListener("change", () => {
+    $("arrivalReasonSection").classList.toggle(
+      "hidden", input.value !== "لم تبدأ"
+    );
+    $("arrivalReason").required = input.value === "لم تبدأ";
+  });
+});
+
+document.querySelectorAll(
+  'input[name="updateStatus"]'
+).forEach(input => {
+  input.addEventListener("change", () => {
+    $("updateReasonSection").classList.toggle(
+      "hidden", input.value !== "لم تبدأ"
+    );
+    $("updateReason").required = input.value === "لم تبدأ";
+  });
+});
+
+// إرسال التسجيل
+$("committeeForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const type = getChecked("registrationType");
+  let data = {};
+
+  if (type === "arrival") {
+    const photoFile = $("photo").files[0];
+
+    if (!latitude || !longitude) {
+      alert("يجب تحديد الموقع الجغرافي أولاً.");
+      return;
+    }
+
+    if (!photoFile) {
+      alert("يجب التقاط صورة بالكاميرا.");
+      return;
+    }
+
+    if (!getChecked("committeeType") ||
+        !getChecked("arrivalStatus")) {
+      alert("يرجى استكمال جميع الأسئلة المطلوبة.");
+      return;
+    }
+
+    const photo = await fileToBase64(photoFile);
+
+    data = {
+      action: "saveArrival",
+      delegateName: $("delegate").value,
+      committeeType: getChecked("committeeType"),
+      region: $("region").value,
+      central: $("central").value,
+      xbox: $("xbox").value,
+      committeeStatus: getChecked("arrivalStatus"),
+      reasons: $("arrivalReason").value,
+      latitude,
+      longitude,
+      accuracy,
+      photo
+    };
+
+  } else if (type === "update") {
+    data = {
+      action: "updateCommittee",
+      recordId: $("updateCommittee").value,
+      status: getChecked("updateStatus"),
+      reasons: $("updateReason").value
+    };
+
+  } else if (type === "complete") {
+    data = {
+      action: "completeCommittee",
+      recordId: $("completeCommittee").value,
+      completionResult: getChecked("completionResult")
+    };
+  } else {
+    alert("اختاري نوع التسجيل.");
+    return;
+  }
+
+  if (Object.values(data).some(v => v === "" || v === null)) {
+    alert("يرجى استكمال جميع الأسئلة المطلوبة.");
+    return;
+  }
+
+  $("submitButton").disabled = true;
+  $("message").textContent = "جارٍ إرسال التسجيل...";
+
+  try {
+    const response = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.message || "حدث خطأ أثناء الحفظ.");
+    }
+
+    alert("تم تسجيل البيانات بنجاح.");
+    $("committeeForm").reset();
+    showSection(null);
+    latitude = longitude = accuracy = null;
+    $("arrivalReasonSection").classList.add("hidden");
+    $("updateReasonSection").classList.add("hidden");
+    await loadData();
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    $("submitButton").disabled = false;
+    $("message").textContent = "";
+  }
+});
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+loadData();
+
+</script>
+</body>
+</html>
