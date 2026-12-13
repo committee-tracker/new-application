@@ -622,7 +622,28 @@ document.querySelectorAll(
     }
   });
 });
+async function loadDelegates() {
+  try {
+    const response = await fetch(
+      SCRIPT_URL + "?action=delegates"
+    );
 
+    if (!response.ok) {
+      throw new Error("تعذر تحميل أسماء المندوبين");
+    }
+
+    const data = await response.json();
+
+    fillSelect(
+      $("delegate"),
+      data.delegates,
+      "اختر اسم المندوب"
+    );
+
+  } catch (error) {
+    console.error("Delegate loading error:", error);
+  }
+}
 // تحميل البيانات
 async function loadData() {
   try {
@@ -633,14 +654,6 @@ async function loadData() {
     }
 
     appData = await response.json();
-
-    fillSelect(
-      $("delegate"),
-      appData.delegates.map(x =>
-        typeof x === "string" ? x : x.name || x.delegateName
-      ),
-      "اختر اسم المندوب"
-    );
 
     fillSelect($("region"), appData.regions, "اختر المنطقة");
     fillSelect($("xbox"), appData.xboxNumbers, "اختر رقم Xbox");
@@ -923,6 +936,7 @@ $("committeeForm").addEventListener("submit", async event => {
 });
 
 // تحميل البيانات عند فتح الصفحة
+loadDelegates();
 loadData();
 
 </script>
