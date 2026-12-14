@@ -754,8 +754,7 @@ $("locationButton").addEventListener("click", () => {
       $("locationStatus").classList.add("success-status");
 
       $("locationStatus").textContent =
-        "تم تحديد الموقع بنجاح. دقة الموقع: " +
-        Math.round(accuracy) + " متر";
+  "تم تحديد الموقع بنجاح";
     },
     error => {
       $("locationStatus").classList.remove("success-status");
