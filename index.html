@@ -434,6 +434,40 @@ let photoDataUrl = null;
 
 const $ = id => document.getElementById(id);
 
+// قائمة أسماء المندوبين - محفوظة داخل التطبيق
+const delegates = [
+  "حازم سعيد",
+  "ضاحي محمد",
+  "أحمد هاشم",
+  "أحمد سعيد",
+  "أحمد محمد بدير",
+  "ياسر محمد",
+  "إيهاب إبراهيم",
+  "أحمد توفيق",
+  "حسام رجب",
+  "خالد يوسف",
+  "سمير خليل",
+  "مهدي صبري",
+  "أدهم رمضان",
+  "إسلام صابر",
+  "أحمد علي",
+  "أحمد رجب",
+  "أحمد إبراهيم",
+  "أحمد صلاح",
+  "إبراهيم يوسف",
+  "أيمن صلاح",
+  "أحمد يسري",
+  "يسري محمد",
+  "سامح مصطفى",
+  "فارس عوض",
+  "احمد البنا",
+  "محمود خليفة",
+  "محمد نبيل",
+  "علي سعيد",
+  "احمد عادل",
+  "مصطفي القبيصي"
+];
+
 // قائمة أسباب عدم البدء
 const REASONS = [
   "عدم حضور مندوب السنترال",
@@ -661,30 +695,16 @@ document.querySelectorAll(
   });
 });
 
-async function loadDelegates() {
-  try {
-    const response = await fetch(
-      SCRIPT_URL + "?action=delegates"
-    );
-
-    if (!response.ok) {
-      throw new Error("تعذر تحميل أسماء المندوبين");
-    }
-
-    const data = await response.json();
-
-    fillSelect(
-      $("delegate"),
-      data.delegates,
-      "اختر اسم المندوب"
-    );
-
-  } catch (error) {
-    console.error("Delegate loading error:", error);
-  }
+// تحميل أسماء المندوبين محليًا من GitHub
+function loadDelegates() {
+  fillSelect(
+    $("delegate"),
+    delegates,
+    "اختر اسم المندوب"
+  );
 }
 
-// تحميل البيانات
+// تحميل البيانات من Apps Script
 async function loadData() {
   try {
     const response = await fetch(SCRIPT_URL);
@@ -754,7 +774,7 @@ $("locationButton").addEventListener("click", () => {
       $("locationStatus").classList.add("success-status");
 
       $("locationStatus").textContent =
-  "تم تحديد الموقع بنجاح";
+        "تم تحديد الموقع بنجاح";
     },
     error => {
       $("locationStatus").classList.remove("success-status");
